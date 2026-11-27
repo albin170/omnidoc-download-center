@@ -384,15 +384,16 @@ export const HomePage: React.FC<{
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sky-400/15 text-sky-200 border border-sky-300/30">
-                  Awaiting Apple Signing
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
+                  Mobile Web App Ready · IPA Pending Signing
                 </span>
               </div>
 
               <dl className="grid grid-cols-2 gap-3 text-xs bg-slate-950/55 rounded-2xl p-4 border border-sky-200/10">
                 <div>
-                  <dt className="text-slate-400">Prepared Version</dt>
-                  <dd className="text-white font-semibold mt-0.5">
-                    v{catalog.ios.version} (Build {catalog.ios.buildNumber})
+                  <dt className="text-slate-400">iOS PWA App</dt>
+                  <dd className="text-emerald-300 font-semibold mt-0.5">
+                    v{catalog.ios.version} (Safari Install Ready)
                   </dd>
                 </div>
                 <div>
@@ -400,55 +401,58 @@ export const HomePage: React.FC<{
                   <dd className="text-white font-semibold mt-0.5">{catalog.ios.minOs}</dd>
                 </div>
                 <div>
-                  <dt className="text-slate-400">TestFlight</dt>
-                  <dd className="text-slate-300 font-semibold mt-0.5">Not Enrolled Yet</dd>
+                  <dt className="text-slate-400">TestFlight / Native IPA</dt>
+                  <dd className="text-amber-200 font-semibold mt-0.5">Pending Apple Signing</dd>
                 </div>
                 <div>
                   <dt className="text-slate-400">Direct IPA Download</dt>
-                  <dd className="text-amber-200 font-semibold mt-0.5">Not Distributed Publicly</dd>
+                  <dd className="text-slate-300 font-semibold mt-0.5">Not Distributed Publicly</dd>
                 </div>
               </dl>
 
               <div className="rounded-2xl bg-slate-950/60 border border-sky-200/10 p-4 text-xs text-slate-300 leading-relaxed space-y-2">
-                <p className="text-slate-200 font-medium">Apple Signing &amp; Distribution Policy</p>
+                <p className="text-slate-200 font-medium">Instant iOS Install &amp; Apple Distribution Policy</p>
                 <p>{catalog.ios.notes}</p>
                 <p className="text-slate-400">
-                  Unlike Android APKs, iOS cannot sideload unsigned public IPAs from a web link. Signed
-                  distribution is restricted to TestFlight, App Store, or Apple Ad Hoc UDID builds.
+                  In iPhone Safari, tap <strong className="text-white">Share</strong> -&gt;{' '}
+                  <strong className="text-white">Add to Home Screen</strong> on the mobile app link below
+                  to install the standalone 5-tab studio now.
                 </p>
               </div>
             </div>
 
             <div className="space-y-3 pt-2 border-t border-sky-200/10">
               <div className="flex flex-wrap gap-3">
+                <a
+                  href={catalog.ios.pwaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-semibold text-sm transition-colors"
+                >
+                  <Apple className="w-4 h-4" />
+                  Install iOS Mobile App (PWA)
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+
                 {catalog.ios.testFlightUrl ? (
                   <a
                     href={catalog.ios.testFlightUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sky-400 text-slate-950 font-semibold text-sm"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl glass-panel text-sky-200 text-sm font-medium"
                   >
-                    Install via TestFlight <ExternalLink className="w-4 h-4" />
+                    TestFlight <ExternalLink className="w-4 h-4" />
                   </a>
                 ) : (
-                  <button
-                    type="button"
-                    disabled
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-800/80 text-slate-400 font-semibold text-sm border border-slate-700 cursor-not-allowed"
+                  <a
+                    href={catalog.webAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl glass-panel text-sky-200 hover:border-sky-300/40 text-sm font-medium"
                   >
-                    <Apple className="w-4 h-4" />
-                    TestFlight / App Store Unavailable (Signing Pending)
-                  </button>
+                    Web Studio
+                  </a>
                 )}
-
-                <a
-                  href={catalog.webAppUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl glass-panel text-sky-200 hover:border-sky-300/40 text-sm font-medium"
-                >
-                  Open Web App on iOS
-                </a>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-sky-300 pt-1">

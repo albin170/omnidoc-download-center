@@ -34,7 +34,9 @@ describe('OmniDoc Download Center', () => {
     expect(screen.getByText('Download for Android')).toBeTruthy();
     expect(screen.getByText('Get OmniDoc for iOS')).toBeTruthy();
     expect(screen.getByText('Explore Web Version')).toBeTruthy();
-    expect(screen.getByText('Awaiting Apple Signing')).toBeTruthy();
+    expect(screen.getByText('Pending Apple Signing')).toBeTruthy();
+    const iosPwaLink = screen.getByRole('link', { name: /Install iOS Mobile App \(PWA\)/i });
+    expect(iosPwaLink.getAttribute('href')).toBe('https://omnidoc-studio-mobile.vercel.app/');
     expect(screen.getAllByText('Coming Soon').length).toBe(2);
     expect(
       screen.getByText(FALLBACK_CATALOG.latestVerifiedBuild.apk.sha256)
