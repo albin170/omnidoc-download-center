@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-11-27T13:04:23.271Z",
+  "sourceRepository": "https://github.com/albin170/omnidoc-studio-mobile",
+  "webRepository": "https://github.com/albin170/omnidoc-studio",
+  "webAppUrl": "https://omnidoc-studio-jet.vercel.app/",
+  "syncStatus": "no_published_releases_yet",
+  "syncWarning": null,
+  "latestVerifiedBuild": {
+    "appId": "studio.omnidoc.mobile",
+    "tag": "v2.2.0",
+    "version": "2.2.0",
+    "versionCode": 3,
+    "minAndroidVersion": "Android 6.0+ (API 23)",
+    "targetSdkVersion": 35,
+    "signingCertificateSha256": "fb82c807d4b6fd61a2ff0ac981324e15bfb5a328ad54cd594d019cd588ad4f48",
+    "apk": {
+      "filename": "omnidoc-studio-v2.2.0.apk",
+      "sizeBytes": 3271703,
+      "sha256": "036fc11c2e223fc67e776641e5f63346d8144c40dd81f20573f41049fe32e3b2"
+    },
+    "aab": {
+      "filename": "omnidoc-studio-v2.2.0.aab",
+      "sizeBytes": 4076727,
+      "sha256": "f19f4f89738366e2d288fcb77b45141837581f6970b78e4c52c759dfd80b8b60"
+    }
+  },
+  "releases": [],
+  "ios": {
+    "status": "source_ready_awaiting_apple_signing",
+    "version": "2.2.0",
+    "buildNumber": 3,
+    "minOs": "iOS 15.0+",
+    "testFlightUrl": null,
+    "appStoreUrl": null,
+    "ipaDownloadUrl": null,
+    "notes": "Capacitor 7 iOS Xcode project, Info.plist permissions, Universal Links entitlements, and Apple Security Keychain SecureVaultPlugin are integrated. Signed .ipa and TestFlight builds require macOS Xcode archiving with Apple Developer Program signing credentials."
+  },
+  "desktop": {
+    "windows": "coming_soon",
+    "macos": "coming_soon"
+  }
+}

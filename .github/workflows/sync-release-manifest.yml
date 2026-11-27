@@ -1,0 +1,40 @@
+name: Sync Release Manifest & Redeploy Download Center
+
+on:
+  repository_dispatch:
+    types: [mobile-release-published]
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-manifest:
+    name: Refresh GitHub Releases Metadata Index
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Sync GitHub Releases into public/release-index.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/sync-releases.mjs
+          if [ -n "$(git status --porcelain public/release-index.json)" ]; then
+            git config user.name "omnidoc-release-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add public/release-index.json
+            git commit -m "chore(releases): sync latest OmniDoc Mobile release manifest"
+            git push
+          else
+            echo "Release index already up to date."
+          fi
