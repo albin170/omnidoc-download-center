@@ -33,15 +33,16 @@ export const FALLBACK_CATALOG: ReleaseCatalog = {
   latestVerifiedBuild: DEFAULT_VERIFIED_BASELINE,
   releases: [],
   ios: {
-    status: 'source_ready_awaiting_apple_signing',
+    status: 'pwa_ready_awaiting_apple_signing',
     version: '2.2.0',
     buildNumber: 3,
     minOs: 'iOS 15.0+',
+    pwaUrl: 'https://omnidoc-studio-mobile.vercel.app/',
     testFlightUrl: null,
     appStoreUrl: null,
     ipaDownloadUrl: null,
     notes:
-      'Capacitor 7 iOS Xcode project, permissions, Universal Links entitlements, and Apple Security Keychain vault plugin are ready in source. Signed .ipa and TestFlight distribution require macOS Xcode archiving with Apple Developer signing credentials.',
+      'Install the live iOS Mobile App (PWA) directly via Safari -> Share -> Add to Home Screen with full mobile 5-tab UI and shared backend sync. Native .ipa / TestFlight distribution requires macOS Xcode archiving with Apple Developer signing credentials.',
   },
   desktop: {
     windows: 'coming_soon',

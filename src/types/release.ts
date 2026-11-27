@@ -41,10 +41,11 @@ export interface VerifiedLocalBuildBaseline {
 }
 
 export interface IosDistributionMeta {
-  status: 'source_ready_awaiting_apple_signing' | 'testflight' | 'app_store';
+  status: 'pwa_ready_awaiting_apple_signing' | 'source_ready_awaiting_apple_signing' | 'testflight' | 'app_store';
   version: string;
   buildNumber: number;
   minOs: string;
+  pwaUrl: string;
   testFlightUrl: string | null;
   appStoreUrl: string | null;
   ipaDownloadUrl: string | null;
