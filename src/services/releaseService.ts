@@ -13,13 +13,13 @@ export const DEFAULT_VERIFIED_BASELINE: VerifiedLocalBuildBaseline = {
   signingCertificateSha256: 'fb82c807d4b6fd61a2ff0ac981324e15bfb5a328ad54cd594d019cd588ad4f48',
   apk: {
     filename: 'omnidoc-studio-v2.2.0.apk',
-    sizeBytes: 3271703,
-    sha256: '036fc11c2e223fc67e776641e5f63346d8144c40dd81f20573f41049fe32e3b2',
+    sizeBytes: 3271700,
+    sha256: 'be1c0b9b1a65a7fde8ab6a3804325205688113b29b8e2d5931d7152db85c18ed',
   },
   aab: {
     filename: 'omnidoc-studio-v2.2.0.aab',
-    sizeBytes: 4076727,
-    sha256: 'f19f4f89738366e2d288fcb77b45141837581f6970b78e4c52c759dfd80b8b60',
+    sizeBytes: 4076719,
+    sha256: '2554b40a9050e82a630eba8c9650a4b25c91a9c52e643210b03419a5d6870b9d',
   },
 };
 
