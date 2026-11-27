@@ -22,9 +22,9 @@
 | Mobile Production Bundle & Audit | `npm run build && npm audit --omit=dev` | **PASS** (`1,932` modules, `found 0 vulnerabilities`) |
 | Shared FastAPI Backend E2E | `npm run e2e:backend` | **PASS** (`16/16` checks against real uvicorn server: register, login, upload, download, convert/tools, projects, workspaces, consent, mobile-code, logout) |
 | Android JVM Unit Tests | `.\gradlew.bat --no-daemon testDebugUnitTest` | **PASS** (`4/4` JUnit tests: `ExampleUnitTest` 1 + `SecureVaultLogicTest` 3) |
-| Android R8 Signed Release Build | `.\gradlew.bat --no-daemon assembleRelease bundleRelease` | **PASS** (`omnidoc-studio-v2.2.0.apk` `3,271,703` B, `omnidoc-studio-v2.2.0.aab` `4,076,727` B) |
+| Android R8 Signed Release Build (CI) | `Release Android Production APK & AAB` (`46007953807`) | **PASS** (`omnidoc-studio-v2.2.0.apk` `3,271,700` B, `omnidoc-studio-v2.2.0.aab` `4,076,719` B published & HTTP 200 verified) |
+| Live GitHub Release APK SHA-256 Check | Downloaded `omnidoc-studio-v2.2.0.apk` + `Get-FileHash -Algorithm SHA256` | **PASS** (`be1c0b9b1a65a7fde8ab6a3804325205688113b29b8e2d5931d7152db85c18ed` exact match against `SHA256SUMS.txt`) |
 
 ## 3. Unexecuted Physical / External Checks (Explicitly Disclosed)
-- **Live APK Download & SHA-256 Verification from GitHub Release Asset:** Blocked solely because Chrome DevTools upload sandbox cannot attach `C:\Users\Dell\...` release binaries to GitHub Release `v2.2.0`, leaving the download center honestly displaying `Release Asset Pending Upload` until the 4 files in `release-artifacts/v2.2.0/` are attached (or `release-android.yml` secrets are set).
 - **Physical Android `adb install` / Emulator Smoke Test:** Not run locally because `adb devices` has `0` connected handsets and no local AVD image is installed (`emulator -list-avds` empty). Automated via `.github/workflows/android-build.yml`.
 - **iOS Physical Device / Simulator Archive:** Configured on Windows (`ios/` + `SecureVaultPlugin.swift`); live `xcodebuild` requires macOS runner + Apple Developer signing secrets (`.github/workflows/release-ios.yml`).

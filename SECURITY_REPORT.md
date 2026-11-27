@@ -18,10 +18,10 @@ Every response served from `https://omnidoc-download-center.vercel.app/` enforce
 
 ## 2. Mobile Binary Signing & Integrity Verification (`v2.2.0`)
 
-- **APK (`omnidoc-studio-v2.2.0.apk`, `3,271,703` bytes):**
-  - **SHA-256 Checksum:** `036fc11c2e223fc67e776641e5f63346d8144c40dd81f20573f41049fe32e3b2`
-  - **Cryptographic Signature (`apksigner verify`):** `Verifies`, `v1 scheme: true`, `v2 scheme: true`, RSA-2048 cert SHA-256 `fb82c807d4b6fd61a2ff0ac981324e15bfb5a328ad54cd594d019cd588ad4f48`.
-- **AAB (`omnidoc-studio-v2.2.0.aab`, `4,076,727` bytes):**
-  - **SHA-256 Checksum:** `f19f4f89738366e2d288fcb77b45141837581f6970b78e4c52c759dfd80b8b60`
+- **APK (`omnidoc-studio-v2.2.0.apk`, `3,271,700` bytes — published GitHub Release):**
+  - **SHA-256 Checksum:** `be1c0b9b1a65a7fde8ab6a3804325205688113b29b8e2d5931d7152db85c18ed`
+  - **Cryptographic Signature (`apksigner verify`):** `Verifies` (`v1`: true, `v2`: true; RSA-2048 cert SHA-256 `fb82c807d4b6fd61a2ff0ac981324e15bfb5a328ad54cd594d019cd588ad4f48`).
+- **AAB (`omnidoc-studio-v2.2.0.aab`, `4,076,719` bytes — published GitHub Release):**
+  - **SHA-256 Checksum:** `2554b40a9050e82a630eba8c9650a4b25c91a9c52e643210b03419a5d6870b9d`
   - **Cryptographic Signature (`jarsigner -verify`):** `jar verified.`
 - **Client & Backend Audit:** `npm audit --omit=dev` reports **`0` vulnerabilities** in both `omnidoc-studio-mobile` and `omnidoc-download-center`. Upload keystore resides strictly outside Git (`~/.omnidoc-signing/omnidoc-release.jks`), and automated CI release signing rejects missing secrets rather than publishing unsigned builds.

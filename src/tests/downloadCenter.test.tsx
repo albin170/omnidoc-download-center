@@ -57,11 +57,11 @@ describe('OmniDoc Download Center', () => {
         prerelease: false,
         published_at: '2026-11-27T13:00:00Z',
         html_url: 'https://github.com/albin170/omnidoc-studio-mobile/releases/tag/v2.2.0',
-        body: 'APK SHA-256: 036fc11c2e223fc67e776641e5f63346d8144c40dd81f20573f41049fe32e3b2',
+        body: 'APK SHA-256: be1c0b9b1a65a7fde8ab6a3804325205688113b29b8e2d5931d7152db85c18ed',
         assets: [
           {
             name: 'omnidoc-studio-v2.2.0.apk',
-            size: 3271703,
+            size: 3271700,
             browser_download_url:
               'https://github.com/albin170/omnidoc-studio-mobile/releases/download/v2.2.0/omnidoc-studio-v2.2.0.apk',
           },
@@ -72,7 +72,7 @@ describe('OmniDoc Download Center', () => {
     expect(parsed).toHaveLength(1);
     expect(parsed[0].channel).toBe('stable');
     expect(parsed[0].apk?.sha256).toBe(
-      '036fc11c2e223fc67e776641e5f63346d8144c40dd81f20573f41049fe32e3b2'
+      'be1c0b9b1a65a7fde8ab6a3804325205688113b29b8e2d5931d7152db85c18ed'
     );
 
     const populatedCatalog = { ...FALLBACK_CATALOG, releases: parsed };

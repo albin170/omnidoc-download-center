@@ -22,8 +22,8 @@
 
 ---
 
-## 3. Remaining Manual Action Items
+## 3. Release Assets & Remaining Manual Action Items
 
-1. **Publish `v2.2.0` Release Binaries on GitHub:** Upload the 4 generated files from `c:\Users\Dell\Documents\omnidoc-studio-mobile\release-artifacts\v2.2.0\` (`omnidoc-studio-v2.2.0.apk`, `omnidoc-studio-v2.2.0.aab`, `SHA256SUMS.txt`, `release-manifest.json`) to the open release form at `https://github.com/albin170/omnidoc-studio-mobile/releases/new?tag=v2.2.0`, OR add repository secrets (`OMNIDOC_KEYSTORE_BASE64`, `OMNIDOC_KEYSTORE_PASSWORD`, `OMNIDOC_KEY_ALIAS`, `OMNIDOC_KEY_PASSWORD`) for `.github/workflows/release-android.yml`. Once published, the live Download Center automatically switches the Android button to direct `.apk` download without redeploying.
+1. **Android Direct Release (`v2.2.0`) — PUBLISHED:** GitHub Actions run `46007953807` built, signed, verified, and published `omnidoc-studio-v2.2.0.apk`, `omnidoc-studio-v2.2.0.aab`, `SHA256SUMS.txt`, and `release-manifest.json` at `https://github.com/albin170/omnidoc-studio-mobile/releases/tag/v2.2.0`, enabling direct APK/AAB downloads on `https://omnidoc-download-center.vercel.app/`.
 2. **Apple iOS Code Signing:** Add `APPLE_CERTIFICATE_P12_BASE64`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_PROVISIONING_PROFILE_BASE64`, and `APPLE_TEAM_ID` in GitHub Secrets for `release-ios.yml`, then enroll in TestFlight / App Store Connect.
 3. **Google Play Store Console:** Submit `omnidoc-studio-v2.2.0.aab` via Google Play Console when ready for public Play Store review.
