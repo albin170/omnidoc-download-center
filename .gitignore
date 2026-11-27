@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+!.env.example
+*.apk
+*.aab
+*.ipa
+*.xcarchive
+*.jks
+*.keystore
+*.p12
+*.pem
+*.log
+.DS_Store
+Thumbs.db
