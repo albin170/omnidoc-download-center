@@ -53,9 +53,27 @@ export function extractShaFromNotes(body: string, kind: 'apk' | 'aab'): string |
   if (!body) return null;
   const regex =
     kind === 'apk'
-      ? /APK\s+SHA-256[:\s`]+([a-fA-F0-9]{64})/i
-      : /AAB\s+SHA-256[:\s`]+([a-fA-F0-9]{64})/i;
+      ? /APK\s+SHA-256[:\s*`]+([a-fA-F0-9]{64})/i
+      : /AAB\s+SHA-256[:\s*`]+([a-fA-F0-9]{64})/i;
   const match = body.match(regex);
+  return match ? match[1].toLowerCase() : null;
+}
+
+export function extractVersionCodeFromNotes(body: string): number | null {
+  if (!body) return null;
+  const match = body.match(/Version\s+Code[:\s*`]+(\d+)/i);
+  return match ? Number.parseInt(match[1], 10) : null;
+}
+
+export function extractMinAndroidFromNotes(body: string): string | null {
+  if (!body) return null;
+  const match = body.match(/Min\s+Android[:\s*`]+([^\r\n`]+)/i);
+  return nonEmptyString(match ? match[1] : null);
+}
+
+export function extractSigningShaFromNotes(body: string): string | null {
+  if (!body) return null;
+  const match = body.match(/Signing\s+Certificate\s+SHA-256[:\s*`]+([a-fA-F0-9]{64})/i);
   return match ? match[1].toLowerCase() : null;
 }
 
@@ -86,14 +104,14 @@ export function parseGitHubReleasesPayload(rawReleases: unknown): PublishedMobil
       tag,
       name: String(rel.name || `OmniDoc Studio Mobile ${tag}`),
       version: tag.replace(/^v/, '').split('-')[0] || 'unknown',
-      versionCode: null,
+      versionCode: extractVersionCodeFromNotes(body),
       channel: rel.prerelease || tag.includes('-') ? 'beta' : 'stable',
       releaseDate: nonEmptyString(rel.published_at) || nonEmptyString(rel.created_at),
       notes: body,
       htmlUrl: String(rel.html_url || `https://github.com/albin170/omnidoc-studio-mobile/releases/tag/${tag}`),
-      minAndroidVersion: null,
+      minAndroidVersion: extractMinAndroidFromNotes(body),
       targetSdkVersion: null,
-      signingCertificateSha256: null,
+      signingCertificateSha256: extractSigningShaFromNotes(body),
       apk:
         apkRaw && isTrustedReleaseAssetUrl(apkUrl)
           ? {
