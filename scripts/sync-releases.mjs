@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -5,25 +6,11 @@ const ROOT = path.resolve(process.cwd());
 const OUT_FILE = path.join(ROOT, 'public', 'release-index.json');
 const MOBILE_REPO = 'albin170/omnidoc-studio-mobile';
 
-const VERIFIED_BUILD_BASELINE = {
-  appId: 'studio.omnidoc.mobile',
-  tag: 'v2.2.0',
-  version: '2.2.0',
-  versionCode: 3,
-  minAndroidVersion: 'Android 6.0+ (API 23)',
-  targetSdkVersion: 35,
-  signingCertificateSha256: 'fb82c807d4b6fd61a2ff0ac981324e15bfb5a328ad54cd594d019cd588ad4f48',
-  apk: {
-    filename: 'omnidoc-studio-v2.2.0.apk',
-    sizeBytes: 3271700,
-    sha256: 'be1c0b9b1a65a7fde8ab6a3804325205688113b29b8e2d5931d7152db85c18ed',
-  },
-  aab: {
-    filename: 'omnidoc-studio-v2.2.0.aab',
-    sizeBytes: 4076719,
-    sha256: '2554b40a9050e82a630eba8c9650a4b25c91a9c52e643210b03419a5d6870b9d',
-  },
-};
+function nonEmpty(value) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
 
 function parseShaMap(text) {
   const map = {};
@@ -55,6 +42,33 @@ async function fetchJson(url, headers = {}) {
   return res.json();
 }
 
+async function computeRemoteSha256AndSize(url, headers = {}) {
+  const res = await fetch(url, { headers, redirect: 'follow' });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} downloading ${url} for SHA-256 verification`);
+  }
+  const hash = createHash('sha256');
+  let sizeBytes = 0;
+
+  if (res.body && typeof res.body.getReader === 'function') {
+    const reader = res.body.getReader();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value && value.byteLength > 0) {
+        hash.update(value);
+        sizeBytes += value.byteLength;
+      }
+    }
+  } else {
+    const buf = new Uint8Array(await res.arrayBuffer());
+    hash.update(buf);
+    sizeBytes = buf.byteLength;
+  }
+
+  return { sha256: hash.digest('hex').toLowerCase(), sizeBytes };
+}
+
 async function main() {
   const headers = {
     Accept: 'application/vnd.github+json',
@@ -79,7 +93,6 @@ async function main() {
   const normalizedReleases = [];
   for (const rel of githubReleases) {
     const tag = String(rel.tag_name || '').trim();
-    const version = tag.replace(/^v/, '').split('-')[0] || VERIFIED_BUILD_BASELINE.version;
     const rawAssets = Array.isArray(rel.assets) ? rel.assets : [];
 
     let shaMap = {};
@@ -91,7 +104,7 @@ async function main() {
         const txtRes = await fetch(checksumAsset.browser_download_url, { headers });
         if (txtRes.ok) shaMap = parseShaMap(await txtRes.text());
       } catch {
-        // fallback cleanly
+        // leave empty cleanly
       }
     }
 
@@ -100,80 +113,143 @@ async function main() {
       try {
         manifestJson = await fetchJson(manifestAsset.browser_download_url, headers);
       } catch {
-        // fallback cleanly
+        // leave null cleanly
       }
     }
+
+    const version =
+      nonEmpty(manifestJson?.version) ||
+      tag.replace(/^v/, '').split('-')[0] ||
+      'unknown';
 
     const apkRaw = rawAssets.find((a) => String(a.name || '').endsWith('.apk'));
     const aabRaw = rawAssets.find((a) => String(a.name || '').endsWith('.aab'));
 
-    const apkSha =
-      manifestJson?.apk?.sha256 ||
-      (apkRaw ? shaMap[apkRaw.name] : null) ||
-      extractBodySha(rel.body, 'apk') ||
-      (tag === VERIFIED_BUILD_BASELINE.tag && apkRaw?.size === VERIFIED_BUILD_BASELINE.apk.sizeBytes
-        ? VERIFIED_BUILD_BASELINE.apk.sha256
-        : null);
+    let apkMeta = null;
+    if (apkRaw?.browser_download_url) {
+      const declaredApkSha =
+        nonEmpty(manifestJson?.apk?.sha256)?.toLowerCase() ||
+        nonEmpty(shaMap[apkRaw.name])?.toLowerCase() ||
+        extractBodySha(rel.body, 'apk');
+      let actualSha = declaredApkSha;
+      let actualSize = Number(apkRaw.size) || 0;
+      let checksumVerified = false;
+      try {
+        const computed = await computeRemoteSha256AndSize(apkRaw.browser_download_url, {
+          'User-Agent': headers['User-Agent'],
+        });
+        if (declaredApkSha && computed.sha256 !== declaredApkSha) {
+          throw new Error(
+            `Checksum mismatch for ${apkRaw.name}: expected ${declaredApkSha}, downloaded ${computed.sha256}`
+          );
+        }
+        actualSha = computed.sha256;
+        actualSize = computed.sizeBytes || actualSize;
+        checksumVerified = true;
+      } catch (err) {
+        if (String(err?.message || '').includes('Checksum mismatch')) {
+          throw err;
+        }
+      }
+      apkMeta = {
+        filename: apkRaw.name,
+        downloadUrl: apkRaw.browser_download_url,
+        sizeBytes: actualSize,
+        sha256: actualSha || null,
+        checksumVerified,
+      };
+    }
 
-    const aabSha =
-      manifestJson?.aab?.sha256 ||
-      (aabRaw ? shaMap[aabRaw.name] : null) ||
-      extractBodySha(rel.body, 'aab') ||
-      (tag === VERIFIED_BUILD_BASELINE.tag && aabRaw?.size === VERIFIED_BUILD_BASELINE.aab.sizeBytes
-        ? VERIFIED_BUILD_BASELINE.aab.sha256
-        : null);
+    let aabMeta = null;
+    if (aabRaw?.browser_download_url) {
+      const declaredAabSha =
+        nonEmpty(manifestJson?.aab?.sha256)?.toLowerCase() ||
+        nonEmpty(shaMap[aabRaw.name])?.toLowerCase() ||
+        extractBodySha(rel.body, 'aab');
+      let actualSha = declaredAabSha;
+      let actualSize = Number(aabRaw.size) || 0;
+      let checksumVerified = false;
+      try {
+        const computed = await computeRemoteSha256AndSize(aabRaw.browser_download_url, {
+          'User-Agent': headers['User-Agent'],
+        });
+        if (declaredAabSha && computed.sha256 !== declaredAabSha) {
+          throw new Error(
+            `Checksum mismatch for ${aabRaw.name}: expected ${declaredAabSha}, downloaded ${computed.sha256}`
+          );
+        }
+        actualSha = computed.sha256;
+        actualSize = computed.sizeBytes || actualSize;
+        checksumVerified = true;
+      } catch (err) {
+        if (String(err?.message || '').includes('Checksum mismatch')) {
+          throw err;
+        }
+      }
+      aabMeta = {
+        filename: aabRaw.name,
+        downloadUrl: aabRaw.browser_download_url,
+        sizeBytes: actualSize,
+        sha256: actualSha || null,
+        checksumVerified,
+      };
+    }
+
+    const versionCode =
+      typeof manifestJson?.versionCode === 'number' && Number.isFinite(manifestJson.versionCode)
+        ? manifestJson.versionCode
+        : null;
+
+    const targetSdkVersion =
+      typeof manifestJson?.targetSdkVersion === 'number' && Number.isFinite(manifestJson.targetSdkVersion)
+        ? manifestJson.targetSdkVersion
+        : null;
+
+    const certSha = nonEmpty(manifestJson?.signingCertificateSha256)?.toLowerCase() || null;
 
     normalizedReleases.push({
       tag,
       name: rel.name || `OmniDoc Studio Mobile ${tag}`,
       version,
-      versionCode: manifestJson?.versionCode || (tag === 'v2.2.0' ? 3 : 2),
+      versionCode,
       channel: rel.prerelease || tag.includes('-') ? 'beta' : 'stable',
-      releaseDate: rel.published_at || rel.created_at || null,
+      releaseDate: nonEmpty(rel.published_at) || nonEmpty(rel.created_at) || nonEmpty(manifestJson?.releaseDate),
       notes: rel.body || '',
       htmlUrl: rel.html_url || `https://github.com/${MOBILE_REPO}/releases/tag/${encodeURIComponent(tag)}`,
-      minAndroidVersion: manifestJson?.minAndroidVersion || 'Android 6.0+ (API 23)',
-      signingCertificateSha256:
-        manifestJson?.signingCertificateSha256 || VERIFIED_BUILD_BASELINE.signingCertificateSha256,
-      apk: apkRaw
-        ? {
-            filename: apkRaw.name,
-            downloadUrl: apkRaw.browser_download_url,
-            sizeBytes: Number(apkRaw.size) || 0,
-            sha256: apkSha,
-          }
-        : null,
-      aab: aabRaw
-        ? {
-            filename: aabRaw.name,
-            downloadUrl: aabRaw.browser_download_url,
-            sizeBytes: Number(aabRaw.size) || 0,
-            sha256: aabSha,
-          }
-        : null,
+      minAndroidVersion: nonEmpty(manifestJson?.minAndroidVersion),
+      targetSdkVersion,
+      signingCertificateSha256: certSha,
+      apk: apkMeta,
+      aab: aabMeta,
     });
   }
+
+  const latestStable =
+    normalizedReleases.find((r) => r.channel === 'stable') || normalizedReleases[0] || null;
 
   const catalog = {
     generatedAt: new Date().toISOString(),
     sourceRepository: `https://github.com/${MOBILE_REPO}`,
     webRepository: 'https://github.com/albin170/omnidoc-studio',
     webAppUrl: 'https://omnidoc-studio-jet.vercel.app/',
-    syncStatus: syncWarning ? 'degraded_offline_fallback' : normalizedReleases.length > 0 ? 'synced' : 'no_published_releases_yet',
+    syncStatus: syncWarning
+      ? 'degraded_offline_fallback'
+      : normalizedReleases.length > 0
+        ? 'synced'
+        : 'no_published_releases_yet',
     syncWarning,
-    latestVerifiedBuild: VERIFIED_BUILD_BASELINE,
     releases: normalizedReleases,
     ios: {
       status: 'pwa_ready_awaiting_apple_signing',
-      version: '2.2.0',
-      buildNumber: 3,
+      version: latestStable?.version || null,
+      buildNumber: latestStable?.versionCode || null,
       minOs: 'iOS 15.0+',
       pwaUrl: 'https://omnidoc-studio-mobile.vercel.app/',
       testFlightUrl: null,
       appStoreUrl: null,
       ipaDownloadUrl: null,
       notes:
-        'Install the live iOS Mobile App (PWA) directly via Safari -> Share -> Add to Home Screen with zero App Store approval delay. Native Capacitor 7 Xcode project & Apple Keychain SecureVaultPlugin are prepared in source; signed .ipa / TestFlight builds require macOS Xcode archiving with Apple Developer signing credentials.',
+        'Install the live iOS Mobile App (PWA) directly via Safari -> Share -> Add to Home Screen with full mobile 5-tab UI and shared backend sync. Native Capacitor 7 Xcode project & Apple Keychain SecureVaultPlugin are prepared in source; signed .ipa / TestFlight builds require macOS Xcode archiving with Apple Developer signing credentials.',
     },
     desktop: {
       windows: 'coming_soon',

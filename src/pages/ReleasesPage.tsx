@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Download, ExternalLink, Tag } from 'lucide-react';
 import { usePageMeta } from '../components/Layout';
-import { formatFileBytes, formatReleaseDate } from '../services/releaseService';
+import { formatFileBytes, formatMetadataField, formatReleaseDate } from '../services/releaseService';
 import { ReleaseCatalog } from '../types/release';
 
 export const ReleasesPage: React.FC<{
@@ -20,8 +20,6 @@ export const ReleasesPage: React.FC<{
   const filteredReleases = catalog.releases.filter((r) =>
     channelFilter === 'all' ? true : r.channel === channelFilter
   );
-
-  const baseline = catalog.latestVerifiedBuild;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-8">
@@ -71,23 +69,8 @@ export const ReleasesPage: React.FC<{
                 >
                   {catalog.sourceRepository}/releases
                 </a>
-                . Verified local tag <code className="text-sky-200">{baseline.tag}</code> build
-                checksums are shown below.
+                .
               </p>
-            </div>
-          </div>
-
-          <div className="bg-slate-950/70 rounded-2xl p-4 border border-sky-200/10 text-xs space-y-2">
-            <div className="font-semibold text-white">
-              Verified Local Tag Metadata: {baseline.tag} (Version Code {baseline.versionCode})
-            </div>
-            <div className="text-slate-400">
-              APK ({baseline.apk.filename}): {formatFileBytes(baseline.apk.sizeBytes)} · SHA-256:{' '}
-              <code className="text-sky-200 break-all">{baseline.apk.sha256}</code>
-            </div>
-            <div className="text-slate-400">
-              AAB ({baseline.aab.filename}): {formatFileBytes(baseline.aab.sizeBytes)} · SHA-256:{' '}
-              <code className="text-sky-200 break-all">{baseline.aab.sha256}</code>
             </div>
           </div>
         </div>
@@ -101,7 +84,8 @@ export const ReleasesPage: React.FC<{
                   <div>
                     <h2 className="text-xl font-bold text-white">{rel.name}</h2>
                     <p className="text-xs text-slate-400">
-                      Tag {rel.tag} · Version Code {rel.versionCode} ·{' '}
+                      Tag {rel.tag} · Build {formatMetadataField(rel.versionCode)} · Min OS{' '}
+                      {formatMetadataField(rel.minAndroidVersion)} ·{' '}
                       {formatReleaseDate(rel.releaseDate)}
                     </p>
                   </div>
@@ -185,6 +169,13 @@ export const ReleasesPage: React.FC<{
                     <p className="text-slate-400">Play Store bundle not attached to this release.</p>
                   )}
                 </div>
+              </div>
+
+              <div className="text-xs bg-slate-950/60 border border-sky-200/10 rounded-xl p-3 space-y-1">
+                <div className="text-slate-400">Signing Certificate SHA-256</div>
+                <code className="block break-all font-mono text-sky-200">
+                  {formatMetadataField(rel.signingCertificateSha256)}
+                </code>
               </div>
 
               <div className="flex items-center justify-between text-xs pt-1 text-sky-300">

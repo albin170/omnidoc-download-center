@@ -1,6 +1,7 @@
 import React from 'react';
 import { CheckCircle2, FileKey2, Lock, ShieldCheck } from 'lucide-react';
 import { usePageMeta } from '../components/Layout';
+import { formatMetadataField } from '../services/releaseService';
 import { ReleaseCatalog } from '../types/release';
 
 export const SecurityPage: React.FC<{ catalog: ReleaseCatalog }> = ({ catalog }) => {
@@ -10,7 +11,8 @@ export const SecurityPage: React.FC<{ catalog: ReleaseCatalog }> = ({ catalog })
     '/security'
   );
 
-  const baseline = catalog.latestVerifiedBuild;
+  const latest =
+    catalog.releases.find((r) => r.channel === 'stable') || catalog.releases[0] || null;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
@@ -31,7 +33,7 @@ export const SecurityPage: React.FC<{ catalog: ReleaseCatalog }> = ({ catalog })
           <div className="bg-slate-950/60 border border-sky-200/15 rounded-2xl p-4 space-y-2">
             <h2 className="font-semibold text-sky-200">1. SHA-256 File Checksum (Integrity)</h2>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Generated directly from the exact compiled release artifact (never hand-typed). Verifying
+              Computed directly from the exact downloaded release artifact (never hand-typed). Verifying
               SHA-256 confirms your downloaded bytes match our build output with zero corruption or
               network tampering.
             </p>
@@ -45,9 +47,11 @@ export const SecurityPage: React.FC<{ catalog: ReleaseCatalog }> = ({ catalog })
           </div>
         </div>
         <div className="text-xs bg-slate-950/80 border border-sky-200/15 rounded-2xl p-4 space-y-2">
-          <div className="text-slate-400">Signing Certificate SHA-256 Fingerprint (`apksigner verify --print-certs`)</div>
+          <div className="text-slate-400">
+            Latest Release Signing Certificate SHA-256 Fingerprint (`apksigner verify --print-certs`)
+          </div>
           <code className="block break-all font-mono text-sky-200">
-            {baseline.signingCertificateSha256}
+            {formatMetadataField(latest?.signingCertificateSha256)}
           </code>
         </div>
       </section>
@@ -58,8 +62,9 @@ export const SecurityPage: React.FC<{ catalog: ReleaseCatalog }> = ({ catalog })
             <Lock className="w-4 h-4 text-sky-300" /> Native Token &amp; Cache Encryption
           </div>
           <p className="text-xs text-slate-300 leading-relaxed">
-            Session JWTs are stored in <code>AndroidKeyStore</code> (AES-256-GCM) on Android and Apple
-            Security Keychain on iOS. Offline caches are WebCrypto AES-GCM encrypted per hashed user ID.
+            Session JWTs are protected using <code>AndroidKeyStore</code> (AES-256-GCM; hardware-backed status
+            queried from OS `KeyInfo` APIs) on Android and Apple Security Keychain on iOS. Offline caches use
+            per-account WebCrypto AES-GCM encryption and are wiped on sign-out.
           </p>
         </div>
 
@@ -69,7 +74,7 @@ export const SecurityPage: React.FC<{ catalog: ReleaseCatalog }> = ({ catalog })
           </div>
           <p className="text-xs text-slate-300 leading-relaxed">
             Served over HTTPS with Strict-Transport-Security, Content-Security-Policy, X-Frame-Options: DENY,
-            and zero user-uploaded binaries or synthetic download counters.
+            binary-verified SHA-256 sync, and zero binaries stored inside the web deployment bundle.
           </p>
         </div>
       </section>

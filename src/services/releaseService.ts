@@ -1,41 +1,20 @@
-import { PublishedMobileRelease, ReleaseCatalog, VerifiedLocalBuildBaseline } from '../types/release';
+import { PublishedMobileRelease, ReleaseCatalog } from '../types/release';
 
 const GITHUB_RELEASE_DOWNLOAD_PREFIX = 'https://github.com/albin170/omnidoc-studio-mobile/releases/download/';
 const GITHUB_RELEASES_API = 'https://api.github.com/repos/albin170/omnidoc-studio-mobile/releases';
 
-export const DEFAULT_VERIFIED_BASELINE: VerifiedLocalBuildBaseline = {
-  appId: 'studio.omnidoc.mobile',
-  tag: 'v2.2.0',
-  version: '2.2.0',
-  versionCode: 3,
-  minAndroidVersion: 'Android 6.0+ (API 23)',
-  targetSdkVersion: 35,
-  signingCertificateSha256: 'fb82c807d4b6fd61a2ff0ac981324e15bfb5a328ad54cd594d019cd588ad4f48',
-  apk: {
-    filename: 'omnidoc-studio-v2.2.0.apk',
-    sizeBytes: 3271700,
-    sha256: 'be1c0b9b1a65a7fde8ab6a3804325205688113b29b8e2d5931d7152db85c18ed',
-  },
-  aab: {
-    filename: 'omnidoc-studio-v2.2.0.aab',
-    sizeBytes: 4076719,
-    sha256: '2554b40a9050e82a630eba8c9650a4b25c91a9c52e643210b03419a5d6870b9d',
-  },
-};
-
 export const FALLBACK_CATALOG: ReleaseCatalog = {
-  generatedAt: '2026-11-27T13:00:00.000Z',
+  generatedAt: '2026-11-30T00:00:00.000Z',
   sourceRepository: 'https://github.com/albin170/omnidoc-studio-mobile',
   webRepository: 'https://github.com/albin170/omnidoc-studio',
   webAppUrl: 'https://omnidoc-studio-jet.vercel.app/',
   syncStatus: 'static_fallback',
   syncWarning: null,
-  latestVerifiedBuild: DEFAULT_VERIFIED_BASELINE,
   releases: [],
   ios: {
     status: 'pwa_ready_awaiting_apple_signing',
-    version: '2.2.0',
-    buildNumber: 3,
+    version: null,
+    buildNumber: null,
     minOs: 'iOS 15.0+',
     pwaUrl: 'https://omnidoc-studio-mobile.vercel.app/',
     testFlightUrl: null,
@@ -49,6 +28,21 @@ export const FALLBACK_CATALOG: ReleaseCatalog = {
     macos: 'coming_soon',
   },
 };
+
+export function nonEmptyString(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+export function formatMetadataField(value: string | number | null | undefined): string {
+  if (value === null || value === undefined) return 'Not provided';
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : 'Not provided';
+  }
+  return Number.isFinite(value) ? String(value) : 'Not provided';
+}
 
 export function isTrustedReleaseAssetUrl(url: string | null | undefined): boolean {
   if (!url || typeof url !== 'string') return false;
@@ -65,10 +59,7 @@ export function extractShaFromNotes(body: string, kind: 'apk' | 'aab'): string |
   return match ? match[1].toLowerCase() : null;
 }
 
-export function parseGitHubReleasesPayload(
-  rawReleases: unknown,
-  baseline: VerifiedLocalBuildBaseline = DEFAULT_VERIFIED_BASELINE
-): PublishedMobileRelease[] {
+export function parseGitHubReleasesPayload(rawReleases: unknown): PublishedMobileRelease[] {
   if (!Array.isArray(rawReleases)) return [];
 
   const parsed: PublishedMobileRelease[] = [];
@@ -94,23 +85,22 @@ export function parseGitHubReleasesPayload(
     parsed.push({
       tag,
       name: String(rel.name || `OmniDoc Studio Mobile ${tag}`),
-      version: tag.replace(/^v/, '').split('-')[0] || baseline.version,
-      versionCode: tag === 'v2.2.0' ? 3 : tag === 'v2.1.0' ? 2 : 1,
+      version: tag.replace(/^v/, '').split('-')[0] || 'unknown',
+      versionCode: null,
       channel: rel.prerelease || tag.includes('-') ? 'beta' : 'stable',
-      releaseDate: rel.published_at ? String(rel.published_at) : null,
+      releaseDate: nonEmptyString(rel.published_at) || nonEmptyString(rel.created_at),
       notes: body,
       htmlUrl: String(rel.html_url || `https://github.com/albin170/omnidoc-studio-mobile/releases/tag/${tag}`),
-      minAndroidVersion: baseline.minAndroidVersion,
-      signingCertificateSha256: baseline.signingCertificateSha256,
+      minAndroidVersion: null,
+      targetSdkVersion: null,
+      signingCertificateSha256: null,
       apk:
         apkRaw && isTrustedReleaseAssetUrl(apkUrl)
           ? {
               filename: String(apkRaw.name),
               downloadUrl: apkUrl,
               sizeBytes: apkSize,
-              sha256:
-                extractShaFromNotes(body, 'apk') ||
-                (tag === baseline.tag && apkSize === baseline.apk.sizeBytes ? baseline.apk.sha256 : null),
+              sha256: extractShaFromNotes(body, 'apk'),
             }
           : null,
       aab:
@@ -119,9 +109,7 @@ export function parseGitHubReleasesPayload(
               filename: String(aabRaw.name),
               downloadUrl: aabUrl,
               sizeBytes: aabSize,
-              sha256:
-                extractShaFromNotes(body, 'aab') ||
-                (tag === baseline.tag && aabSize === baseline.aab.sizeBytes ? baseline.aab.sha256 : null),
+              sha256: extractShaFromNotes(body, 'aab'),
             }
           : null,
     });
@@ -130,7 +118,10 @@ export function parseGitHubReleasesPayload(
   return parsed;
 }
 
-export async function loadReleaseCatalog(): Promise<{ catalog: ReleaseCatalog; liveSource: 'github_api' | 'static_manifest' | 'fallback' }> {
+export async function loadReleaseCatalog(): Promise<{
+  catalog: ReleaseCatalog;
+  liveSource: 'github_api' | 'static_manifest' | 'fallback';
+}> {
   let baseCatalog: ReleaseCatalog = FALLBACK_CATALOG;
   let liveSource: 'github_api' | 'static_manifest' | 'fallback' = 'fallback';
 
@@ -138,13 +129,13 @@ export async function loadReleaseCatalog(): Promise<{ catalog: ReleaseCatalog; l
     const manifestRes = await fetch('/release-index.json', { cache: 'no-cache' });
     if (manifestRes.ok) {
       const json = (await manifestRes.json()) as ReleaseCatalog;
-      if (json && json.latestVerifiedBuild) {
+      if (json && Array.isArray(json.releases)) {
         baseCatalog = json;
         liveSource = 'static_manifest';
       }
     }
   } catch {
-    // keep fallback
+    // keep fallback cleanly
   }
 
   try {
@@ -158,27 +149,47 @@ export async function loadReleaseCatalog(): Promise<{ catalog: ReleaseCatalog; l
 
     if (ghRes.ok) {
       const raw = await ghRes.json();
-      const liveReleases = parseGitHubReleasesPayload(raw, baseCatalog.latestVerifiedBuild);
+      const liveReleases = parseGitHubReleasesPayload(raw);
       const mergedReleases = liveReleases.map((live) => {
         const matched = baseCatalog.releases.find((r) => r.tag === live.tag);
         if (!matched) return live;
         return {
           ...live,
-          versionCode: matched.versionCode || live.versionCode,
+          versionCode: matched.versionCode ?? live.versionCode,
+          minAndroidVersion: nonEmptyString(matched.minAndroidVersion) ?? live.minAndroidVersion,
+          targetSdkVersion: matched.targetSdkVersion ?? live.targetSdkVersion,
+          signingCertificateSha256:
+            nonEmptyString(matched.signingCertificateSha256) ?? live.signingCertificateSha256,
           apk: live.apk
-            ? { ...live.apk, sha256: live.apk.sha256 || matched.apk?.sha256 || null }
+            ? {
+                ...live.apk,
+                sha256: nonEmptyString(live.apk.sha256) ?? nonEmptyString(matched.apk?.sha256),
+                checksumVerified: matched.apk?.checksumVerified ?? live.apk.checksumVerified,
+              }
             : matched.apk,
           aab: live.aab
-            ? { ...live.aab, sha256: live.aab.sha256 || matched.aab?.sha256 || null }
+            ? {
+                ...live.aab,
+                sha256: nonEmptyString(live.aab.sha256) ?? nonEmptyString(matched.aab?.sha256),
+                checksumVerified: matched.aab?.checksumVerified ?? live.aab.checksumVerified,
+              }
             : matched.aab,
         };
       });
+
+      const latestStable =
+        mergedReleases.find((r) => r.channel === 'stable') || mergedReleases[0] || null;
 
       return {
         catalog: {
           ...baseCatalog,
           releases: mergedReleases,
           syncStatus: mergedReleases.length > 0 ? 'synced' : 'no_published_releases_yet',
+          ios: {
+            ...baseCatalog.ios,
+            version: latestStable?.version || baseCatalog.ios.version,
+            buildNumber: latestStable?.versionCode || baseCatalog.ios.buildNumber,
+          },
         },
         liveSource: 'github_api',
       };
@@ -191,7 +202,7 @@ export async function loadReleaseCatalog(): Promise<{ catalog: ReleaseCatalog; l
 }
 
 export function formatFileBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '—';
+  if (!Number.isFinite(bytes) || bytes <= 0) return 'Not provided';
   const mb = bytes / (1024 * 1024);
   if (mb >= 1) return `${mb.toFixed(2)} MB (${bytes.toLocaleString('en-US')} B)`;
   const kb = bytes / 1024;
@@ -199,9 +210,11 @@ export function formatFileBytes(bytes: number): string {
 }
 
 export function formatReleaseDate(iso: string | null): string {
-  if (!iso) return 'Pending GitHub Release';
+  if (!iso || !iso.trim()) return 'Not provided';
   try {
-    return new Date(iso).toLocaleDateString('en-US', {
+    const dt = new Date(iso);
+    if (Number.isNaN(dt.getTime())) return 'Not provided';
+    return dt.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

@@ -20,7 +20,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { usePageMeta } from '../components/Layout';
-import { formatFileBytes, formatReleaseDate } from '../services/releaseService';
+import { formatFileBytes, formatMetadataField, formatReleaseDate } from '../services/releaseService';
 import { ReleaseCatalog } from '../types/release';
 
 const SCREENSHOTS = [
@@ -66,17 +66,18 @@ export const HomePage: React.FC<{
 
   const latestStable =
     catalog.releases.find((r) => r.channel === 'stable') || catalog.releases[0] || null;
-  const baseline = catalog.latestVerifiedBuild;
 
-  const displayVersion = latestStable?.version || baseline.version;
-  const displayVersionCode = latestStable?.versionCode || baseline.versionCode;
-  const displaySize = latestStable?.apk?.sizeBytes || baseline.apk.sizeBytes;
-  const displaySha = latestStable?.apk?.sha256 || baseline.apk.sha256;
+  const displayVersion = latestStable?.version || null;
+  const displayVersionCode = latestStable?.versionCode ?? null;
+  const displaySize = latestStable?.apk?.sizeBytes ?? null;
+  const displaySha = latestStable?.apk?.sha256 || null;
+  const displayMinOs = latestStable?.minAndroidVersion || null;
   const displayDate = formatReleaseDate(latestStable?.releaseDate || null);
   const liveApkUrl = latestStable?.apk?.downloadUrl || null;
   const liveAabUrl = latestStable?.aab?.downloadUrl || null;
 
   const copyChecksum = async () => {
+    if (!displaySha) return;
     try {
       await navigator.clipboard.writeText(displaySha);
       setCopiedSha(true);
@@ -95,7 +96,9 @@ export const HomePage: React.FC<{
         <div className="lg:col-span-7 space-y-6">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel text-xs text-sky-200 border border-sky-300/25">
             <Sparkles className="w-3.5 h-3.5 text-sky-300" />
-            <span>Unified Document Engineering · v{displayVersion}</span>
+            <span>
+              Unified Document Engineering · {displayVersion ? `v${displayVersion}` : 'Not provided'}
+            </span>
             <span className="text-slate-500">·</span>
             <span className="text-sky-300/90">
               {loading
@@ -160,11 +163,15 @@ export const HomePage: React.FC<{
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 text-xs">
             <div className="glass-panel rounded-2xl p-3">
               <div className="text-slate-400">Latest Version</div>
-              <div className="text-white font-semibold mt-0.5">v{displayVersion}</div>
+              <div className="text-white font-semibold mt-0.5">
+                {displayVersion ? `v${displayVersion}` : 'Not provided'}
+              </div>
             </div>
             <div className="glass-panel rounded-2xl p-3">
               <div className="text-slate-400">Android Package</div>
-              <div className="text-white font-semibold mt-0.5">{(displaySize / (1024 * 1024)).toFixed(2)} MB APK</div>
+              <div className="text-white font-semibold mt-0.5">
+                {displaySize ? `${(displaySize / (1024 * 1024)).toFixed(2)} MB APK` : 'Not provided'}
+              </div>
             </div>
             <div className="glass-panel rounded-2xl p-3">
               <div className="text-slate-400">Shared Cloud Sync</div>
@@ -253,7 +260,7 @@ export const HomePage: React.FC<{
                   <div>
                     <h3 className="text-xl font-bold text-white">Android</h3>
                     <p className="text-xs text-slate-400">
-                      Signed R8 Release APK &amp; Play App Bundle · {baseline.appId}
+                      Signed R8 Release APK &amp; Play App Bundle · studio.omnidoc.mobile
                     </p>
                   </div>
                 </div>
@@ -272,16 +279,17 @@ export const HomePage: React.FC<{
                 <div>
                   <dt className="text-slate-400">Latest Version</dt>
                   <dd className="text-white font-semibold mt-0.5">
-                    v{displayVersion} (Build {displayVersionCode})
+                    {displayVersion ? `v${displayVersion}` : 'Not provided'}{' '}
+                    {displayVersionCode !== null ? `(Build ${displayVersionCode})` : '(Build: Not provided)'}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-slate-400">APK Size</dt>
-                  <dd className="text-white font-semibold mt-0.5">{formatFileBytes(displaySize)}</dd>
+                  <dd className="text-white font-semibold mt-0.5">{formatFileBytes(displaySize ?? 0)}</dd>
                 </div>
                 <div>
                   <dt className="text-slate-400">Minimum OS</dt>
-                  <dd className="text-white font-semibold mt-0.5">{baseline.minAndroidVersion}</dd>
+                  <dd className="text-white font-semibold mt-0.5">{formatMetadataField(displayMinOs)}</dd>
                 </div>
                 <div>
                   <dt className="text-slate-400">Release Date</dt>
@@ -292,17 +300,19 @@ export const HomePage: React.FC<{
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-400 font-medium">Verified APK SHA-256 Checksum</span>
-                  <button
-                    type="button"
-                    onClick={copyChecksum}
-                    className="inline-flex items-center gap-1 text-sky-300 hover:text-sky-200"
-                  >
-                    {copiedSha ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copiedSha ? 'Copied' : 'Copy SHA-256'}
-                  </button>
+                  {displaySha && (
+                    <button
+                      type="button"
+                      onClick={copyChecksum}
+                      className="inline-flex items-center gap-1 text-sky-300 hover:text-sky-200"
+                    >
+                      {copiedSha ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedSha ? 'Copied' : 'Copy SHA-256'}
+                    </button>
+                  )}
                 </div>
                 <code className="block w-full break-all text-[11px] font-mono text-sky-200 bg-slate-950/80 border border-sky-300/15 rounded-xl p-3">
-                  {displaySha}
+                  {formatMetadataField(displaySha)}
                 </code>
               </div>
 
@@ -325,7 +335,9 @@ export const HomePage: React.FC<{
                     className="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-semibold text-sm transition-colors"
                   >
                     <HardDriveDownload className="w-4 h-4" />
-                    Download APK ({(displaySize / (1024 * 1024)).toFixed(2)} MB)
+                    {displaySize
+                      ? `Download APK (${(displaySize / (1024 * 1024)).toFixed(2)} MB)`
+                      : 'Download APK'}
                   </a>
                 ) : (
                   <button
@@ -393,7 +405,7 @@ export const HomePage: React.FC<{
                 <div>
                   <dt className="text-slate-400">iOS PWA App</dt>
                   <dd className="text-emerald-300 font-semibold mt-0.5">
-                    v{catalog.ios.version} (Safari Install Ready)
+                    {catalog.ios.version ? `v${catalog.ios.version}` : 'Live PWA'} (Safari Install Ready)
                   </dd>
                 </div>
                 <div>

@@ -6,16 +6,21 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { AppRoutes } from '../App';
 import {
   FALLBACK_CATALOG,
+  formatMetadataField,
   isTrustedReleaseAssetUrl,
   parseGitHubReleasesPayload,
 } from '../services/releaseService';
+import { ReleaseCatalog } from '../types/release';
 
 afterEach(() => {
   cleanup();
 });
 
+const SAMPLE_CERT_SHA =
+  'fb82c807d4b6fd61a2ff0ac981324e15bfb5a328ad54cd594d019cd588ad4f48';
+
 describe('OmniDoc Download Center', () => {
-  it('renders exact hero copy, platform CTAs, iOS honest status, and Coming Soon desktop cards', () => {
+  it('renders exact hero copy, Not provided for absent fields, iOS PWA CTA, and Coming Soon desktop cards', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <AppRoutes catalog={FALLBACK_CATALOG} liveSource="static_manifest" loading={false} />
@@ -35,23 +40,25 @@ describe('OmniDoc Download Center', () => {
     expect(screen.getByText('Get OmniDoc for iOS')).toBeTruthy();
     expect(screen.getByText('Explore Web Version')).toBeTruthy();
     expect(screen.getByText('Pending Apple Signing')).toBeTruthy();
+    expect(screen.getAllByText('Not provided').length).toBeGreaterThanOrEqual(3);
     const iosPwaLink = screen.getByRole('link', { name: /Install iOS Mobile App \(PWA\)/i });
     expect(iosPwaLink.getAttribute('href')).toBe('https://omnidoc-studio-mobile.vercel.app/');
     expect(screen.getAllByText('Coming Soon').length).toBe(2);
-    expect(
-      screen.getByText(FALLBACK_CATALOG.latestVerifiedBuild.apk.sha256)
-    ).toBeTruthy();
   });
 
-  it('parses valid GitHub Release binary assets and rejects untrusted asset URLs', () => {
+  it('never injects hardcoded versionCode, minOS, or signing fingerprints when metadata fields are absent', () => {
+    expect(formatMetadataField(null)).toBe('Not provided');
+    expect(formatMetadataField('')).toBe('Not provided');
+    expect(formatMetadataField('  ')).toBe('Not provided');
+
     expect(
       isTrustedReleaseAssetUrl(
-        'https://github.com/albin170/omnidoc-studio-mobile/releases/download/v2.2.0/omnidoc-studio-v2.2.0.apk'
+        'https://github.com/albin170/omnidoc-studio-mobile/releases/download/v2.3.0/omnidoc-studio-v2.3.0.apk'
       )
     ).toBe(true);
     expect(isTrustedReleaseAssetUrl('https://evil.example.com/fake.apk')).toBe(false);
 
-    const parsed = parseGitHubReleasesPayload([
+    const parsedWithoutManifest = parseGitHubReleasesPayload([
       {
         tag_name: 'v2.2.0',
         name: 'OmniDoc Studio Mobile v2.2.0',
@@ -71,13 +78,26 @@ describe('OmniDoc Download Center', () => {
       },
     ]);
 
-    expect(parsed).toHaveLength(1);
-    expect(parsed[0].channel).toBe('stable');
-    expect(parsed[0].apk?.sha256).toBe(
+    expect(parsedWithoutManifest).toHaveLength(1);
+    expect(parsedWithoutManifest[0].versionCode).toBeNull();
+    expect(parsedWithoutManifest[0].minAndroidVersion).toBeNull();
+    expect(parsedWithoutManifest[0].signingCertificateSha256).toBeNull();
+    expect(parsedWithoutManifest[0].apk?.sha256).toBe(
       'be1c0b9b1a65a7fde8ab6a3804325205688113b29b8e2d5931d7152db85c18ed'
     );
 
-    const populatedCatalog = { ...FALLBACK_CATALOG, releases: parsed };
+    const populatedCatalog: ReleaseCatalog = {
+      ...FALLBACK_CATALOG,
+      releases: [
+        {
+          ...parsedWithoutManifest[0],
+          versionCode: 4,
+          minAndroidVersion: 'Android 6.0+ (API 23)',
+          signingCertificateSha256: SAMPLE_CERT_SHA,
+        },
+      ],
+    };
+
     render(
       <MemoryRouter initialEntries={['/']}>
         <AppRoutes catalog={populatedCatalog} liveSource="github_api" loading={false} />

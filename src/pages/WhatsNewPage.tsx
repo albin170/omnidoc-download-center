@@ -3,6 +3,16 @@ import { usePageMeta } from '../components/Layout';
 
 const CHANGELOG_ITEMS = [
   {
+    version: 'v2.3.0',
+    subtitle: 'Website-Matched Liquid Glass UI, 5-Tab Navigation, Interactive PDF Text Editing & CI/Link Verification',
+    points: [
+      'Matched website Obsidian (#080D18) + Electric Azure (#3B82F6/#38BDF8) + Selective Crimson (#FF3366) design system, Space Grotesk display typography, folded prism logo, and Light/Dark theme switching.',
+      'Reorganized mobile shell into 5 website-aligned primary tabs (Dashboard, Documents, Tools, Workspace, Profile) plus slide-over navigation drawer.',
+      'Added interactive PDF text span editing (with underlying PDF content-stream scrubbing), Document Library sorting, list/grid toggle, multi-select batch actions, cloud document rename, and custom aspect-locked Image Resize/Rotate/Scan Boost.',
+      'Fixed production /.well-known App Links / AASA JSON serving, iOS Keychain vault hardwareBacked attestation honesty, KVM-accelerated Android emulator CI, and macOS iOS Simulator + conditional IPA/TestFlight pipeline.',
+    ],
+  },
+  {
     version: 'v2.2.0',
     subtitle: 'Android R8 Release, Capacitor iOS Keychain Platform & Automated Release Pipelines',
     points: [
