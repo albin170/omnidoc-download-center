@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Download, ExternalLink, FileText, Menu, ShieldCheck, X } from 'lucide-react';
+import { Download, ExternalLink, Menu, ShieldCheck, X } from 'lucide-react';
 
 export function usePageMeta(title: string, description: string, path: string): void {
   useEffect(() => {
@@ -37,12 +37,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       <header className="sticky top-0 z-50 border-b border-sky-200/10 bg-[#050914]/80 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3 group focus:outline-none">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400/20 to-indigo-500/20 border border-sky-300/30 flex items-center justify-center shadow-[inset_0_1px_0_rgba(224,242,254,0.25)]">
-              <FileText className="w-4 h-4 text-sky-300" />
-            </div>
+            <img
+              src="/brand/auron-emblem.svg?v=260"
+              alt="AURON emblem"
+              className="w-9 h-9 rounded-xl shadow-md border border-sky-300/20"
+            />
             <div>
               <span className="font-semibold tracking-tight text-white text-sm sm:text-base block leading-none">
-                OmniDoc Studio
+                AURON
               </span>
               <span className="text-[10px] uppercase tracking-[0.2em] text-sky-300/80">
                 Download Center
@@ -144,12 +146,12 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-white font-semibold">
-              <ShieldCheck className="w-4 h-4 text-sky-300" />
-              OmniDoc Studio
+              <img src="/brand/auron-emblem.svg?v=260" alt="AURON" className="w-5 h-5 rounded-md" />
+              AURON · soulframe.origin
             </div>
             <p className="text-slate-400 text-xs leading-relaxed">
-              Independent official download center distributing verified signed binaries for OmniDoc Studio Mobile,
-              connected to the shared OmniDoc Studio platform.
+              Independent official download center distributing verified signed binaries for AURON
+              (OmniDoc Studio Mobile), connected to the shared OmniDoc Studio platform.
             </p>
             <a
               href="https://omnidoc-studio-jet.vercel.app/"
@@ -220,7 +222,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </div>
         </div>
         <div className="border-t border-sky-200/10 py-4 text-center text-[11px] text-slate-500 px-4">
-          OmniDoc Studio · Download only from official OmniDoc channels and always verify published SHA-256 checksums.
+          <ShieldCheck className="w-3.5 h-3.5 inline-block mr-1 text-sky-400 -mt-0.5" />
+          AURON (OmniDoc Studio Mobile) · Developed by soulframe.origin · Always verify published SHA-256 checksums.
         </div>
       </footer>
     </div>

@@ -154,4 +154,24 @@ describe('OmniDoc Download Center', () => {
 
     expect(walk(repoRoot)).toEqual([]);
   });
+
+  it('includes all 6 genuine v2.6.0 AURON screenshots and official emblem asset', () => {
+    const repoRoot = path.resolve(process.cwd());
+    const expectedFiles = [
+      'public/brand/auron-emblem.svg',
+      'public/favicon.svg',
+      'public/og-cover.svg',
+      'public/screenshots/dashboard.png',
+      'public/screenshots/studios.png',
+      'public/screenshots/pdf-studio.png',
+      'public/screenshots/convert-studio.png',
+      'public/screenshots/tools.png',
+      'public/screenshots/vault.png',
+    ];
+    for (const rel of expectedFiles) {
+      const full = path.join(repoRoot, rel);
+      expect(fs.existsSync(full), `Missing asset: ${rel}`).toBe(true);
+      expect(fs.statSync(full).size, `Empty asset: ${rel}`).toBeGreaterThan(0);
+    }
+  });
 });

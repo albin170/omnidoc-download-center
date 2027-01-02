@@ -9,7 +9,6 @@ import {
   Copy,
   Download,
   ExternalLink,
-  FileCheck2,
   Globe,
   HardDriveDownload,
   Layers,
@@ -27,26 +26,38 @@ const SCREENSHOTS = [
   {
     id: 'dashboard',
     label: 'Dashboard',
-    caption: 'Live shared vault quota, workspaces, jobs & studio launchers',
-    src: '/screenshots/dashboard.png',
+    caption: 'AURON Liquid Glass dashboard, quick search, storage usage & studio launchers',
+    src: '/screenshots/dashboard.png?v=260',
+  },
+  {
+    id: 'studios',
+    label: 'All Studios',
+    caption: 'PDF, AI PDF Studio, Templates Gallery, Utility Tools, Labs & Workflows',
+    src: '/screenshots/studios.png?v=260',
   },
   {
     id: 'pdf',
     label: 'PDF Studio',
-    caption: 'Offline PDF rendering, annotations & destructive content redaction',
-    src: '/screenshots/pdf-studio.png',
+    caption: 'Offline PDF rendering, annotations, permanent redaction & AURON AI assist',
+    src: '/screenshots/pdf-studio.png?v=260',
   },
   {
     id: 'convert',
-    label: 'Conversion Studio',
-    caption: '11-format on-device & cloud conversion queue with ZIP export',
-    src: '/screenshots/convert-studio.png',
+    label: 'Conversion',
+    caption: '11-format on-device & cloud conversion queue with ZIP archive export',
+    src: '/screenshots/convert-studio.png?v=260',
+  },
+  {
+    id: 'tools',
+    label: 'Utility Tools',
+    caption: '8 instant offline tools: Counter, PDF Pages, JSON, CSV, Diff, SHA-256 & Naming',
+    src: '/screenshots/tools.png?v=260',
   },
   {
     id: 'vault',
-    label: 'Document Vault',
-    caption: 'Encrypted offline cache, Digital Twin & Cloud Projects sync',
-    src: '/screenshots/vault.png',
+    label: 'Vault',
+    caption: 'Cloud documents, version history restore & encrypted offline cache',
+    src: '/screenshots/vault.png?v=260',
   },
 ] as const;
 
@@ -56,8 +67,8 @@ export const HomePage: React.FC<{
   loading: boolean;
 }> = ({ catalog, liveSource, loading }) => {
   usePageMeta(
-    'OmniDoc Studio Download Center — Your Documents. Your Studio. Everywhere.',
-    'Access OmniDoc Studio on your devices with a secure, unified document workspace. Download verified Android builds, check SHA-256 checksums, review iOS readiness, or launch the Web Studio.',
+    'AURON Download Center — Your Documents. Your Studio. Everywhere.',
+    'Download AURON (OmniDoc Studio Mobile v2.6.0) with verified SHA-256 Android APK & AAB releases, genuine v2.6.0 screenshots, iOS PWA install, and Web Studio access.',
     '/'
   );
 
@@ -95,9 +106,9 @@ export const HomePage: React.FC<{
       <section className="pt-12 pb-16 lg:pt-20 lg:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-7 space-y-6">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel text-xs text-sky-200 border border-sky-300/25">
-            <Sparkles className="w-3.5 h-3.5 text-sky-300" />
+            <img src="/brand/auron-emblem.svg?v=260" alt="" className="w-4 h-4 rounded-sm" />
             <span>
-              Unified Document Engineering · {displayVersion ? `v${displayVersion}` : 'Not provided'}
+              AURON · {displayVersion ? `v${displayVersion}` : 'Not provided'}
             </span>
             <span className="text-slate-500">·</span>
             <span className="text-sky-300/90">
@@ -191,7 +202,7 @@ export const HomePage: React.FC<{
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-400" />
                 <span className="text-xs font-medium text-slate-200">
-                  Genuine Mobile App Capture
+                  Genuine AURON v{displayVersion || '2.6.0'} App Capture
                 </span>
               </div>
               <span className="text-[11px] text-sky-300/90 font-mono">390 × 844</span>
@@ -200,7 +211,7 @@ export const HomePage: React.FC<{
             <div className="mx-auto max-w-[270px] rounded-[28px] p-2 bg-slate-950/90 border border-sky-300/20 shadow-2xl">
               <img
                 src={activeShot.src}
-                alt={`OmniDoc Studio Mobile — ${activeShot.label} genuine screenshot`}
+                alt={`AURON (OmniDoc Studio Mobile) — ${activeShot.label} genuine screenshot`}
                 className="w-full h-auto rounded-[20px] block object-cover"
               />
             </div>
@@ -209,7 +220,7 @@ export const HomePage: React.FC<{
               {activeShot.caption}
             </p>
 
-            <div className="grid grid-cols-4 gap-1.5 mt-3">
+            <div className="grid grid-cols-3 gap-1.5 mt-3">
               {SCREENSHOTS.map((shot, idx) => (
                 <button
                   key={shot.id}
@@ -260,7 +271,7 @@ export const HomePage: React.FC<{
                   <div>
                     <h3 className="text-xl font-bold text-white">Android</h3>
                     <p className="text-xs text-slate-400">
-                      Signed R8 Release APK &amp; Play App Bundle · studio.omnidoc.mobile
+                      AURON · Signed R8 Release APK &amp; Play App Bundle · studio.omnidoc.mobile
                     </p>
                   </div>
                 </div>
@@ -531,19 +542,19 @@ export const HomePage: React.FC<{
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {[
             {
-              icon: <FileCheck2 className="w-5 h-5 text-sky-300" />,
-              title: 'PDF Studio & Content Redaction',
-              desc: 'Offline PDF rendering, page organization, signature overlays, and destructive content-stream redaction verified against raw PDF streams.',
+              icon: <Sparkles className="w-5 h-5 text-sky-300" />,
+              title: '4 Mobile Layouts & AURON AI',
+              desc: 'Switch between Minimal, Liquid Glass, Professional & Creative layouts with Dark/Light themes, AI PDF Studio, RAG Q&A, and multi-agent workflows.',
             },
             {
               icon: <Layers className="w-5 h-5 text-sky-300" />,
-              title: 'Word, Slides, Sheets & OCR',
-              desc: 'Create and edit DOCX, PPTX decks, formula-driven XLSX workbooks, OCR scans, and 11-format batch conversions.',
+              title: 'Full Studios, Templates & 8 Offline Tools',
+              desc: 'PDF editing & real redaction, Word, Slides, Sheets, OCR, Starter & Cloud Templates, 11-format conversions, Workflow Pipelines, and 8 client-side utility tools.',
             },
             {
               icon: <Lock className="w-5 h-5 text-sky-300" />,
-              title: 'Hardware Vault & Cloud Sync',
-              desc: 'Tokens sit inside AndroidKeyStore / iOS Keychain while documents, workspaces, permissions, and RAG indexes sync seamlessly with Web.',
+              title: 'Hardware Vault, Auth & Signed Updates',
+              desc: 'In-app Google Sign-In via Chrome Custom Tabs, AndroidKeyStore / iOS Keychain token vault, SHA-256 verified direct APK upgrades, and Google Play In-App Updates.',
             },
           ].map((feat) => (
             <div key={feat.title} className="glass-panel rounded-2xl p-6 space-y-3">
@@ -557,12 +568,12 @@ export const HomePage: React.FC<{
         </div>
 
         {/* Genuine Screenshot Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {SCREENSHOTS.map((shot) => (
             <figure key={shot.id} className="glass-panel rounded-2xl p-3 space-y-2.5">
               <img
                 src={shot.src}
-                alt={`OmniDoc Studio Mobile ${shot.label}`}
+                alt={`AURON (OmniDoc Studio Mobile) ${shot.label}`}
                 loading="lazy"
                 className="w-full h-auto rounded-xl border border-sky-200/15"
               />
