@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T23:23:51.837Z",
+  "generatedAt": "2027-01-02T05:25:34.773Z",
   "sourceRepository": "https://github.com/albin170/omnidoc-studio-mobile",
   "webRepository": "https://github.com/albin170/omnidoc-studio",
   "webAppUrl": "https://omnidoc-studio-jet.vercel.app/",
@@ -25,6 +25,54 @@
     }
   },
   "releases": [
+    {
+      "tag": "v2.6.0",
+      "name": "OmniDoc Studio Mobile v2.6.0",
+      "version": "2.6.0",
+      "versionCode": 12,
+      "channel": "stable",
+      "releaseDate": "2027-01-02T05:08:29Z",
+      "notes": "### Verified Direct Update Metadata\n- **Version:** `2.6.0`\n- **Version Code:** `12`\n- **Min Android:** `Android 6.0+ (API 23)`\n- **Signing Certificate SHA-256:** `fb82c807d4b6fd61a2ff0ac981324e15bfb5a328ad54cd594d019cd588ad4f48`\n- **APK SHA-256:** `72509226a61bcf38250317ffe39dae1ca487adc6c7dcdae60a0a0ecf83abbe16`\n- **AAB SHA-256:** `28c94cb03deaedc9fda82b0ff61ba64f95b62b24f77d29fb32f0af02b0d31c9f`\n\n\n**Full Changelog**: https://github.com/albin170/omnidoc-studio-mobile/compare/v2.5.2...v2.6.0",
+      "htmlUrl": "https://github.com/albin170/omnidoc-studio-mobile/releases/tag/v2.6.0",
+      "minAndroidVersion": "Android 6.0+ (API 23)",
+      "signingCertificateSha256": "fb82c807d4b6fd61a2ff0ac981324e15bfb5a328ad54cd594d019cd588ad4f48",
+      "apk": {
+        "filename": "omnidoc-studio-v2.6.0.apk",
+        "downloadUrl": "https://github.com/albin170/omnidoc-studio-mobile/releases/download/v2.6.0/omnidoc-studio-v2.6.0.apk",
+        "sizeBytes": 4194980,
+        "sha256": "72509226a61bcf38250317ffe39dae1ca487adc6c7dcdae60a0a0ecf83abbe16"
+      },
+      "aab": {
+        "filename": "omnidoc-studio-v2.6.0.aab",
+        "downloadUrl": "https://github.com/albin170/omnidoc-studio-mobile/releases/download/v2.6.0/omnidoc-studio-v2.6.0.aab",
+        "sizeBytes": 5018483,
+        "sha256": "28c94cb03deaedc9fda82b0ff61ba64f95b62b24f77d29fb32f0af02b0d31c9f"
+      }
+    },
+    {
+      "tag": "v2.5.2",
+      "name": "OmniDoc Studio Mobile v2.5.2",
+      "version": "2.5.2",
+      "versionCode": 11,
+      "channel": "stable",
+      "releaseDate": "2027-01-02T04:46:25Z",
+      "notes": "### Verified Direct Update Metadata\n- **Version:** `2.5.2`\n- **Version Code:** `11`\n- **Min Android:** `Android 6.0+ (API 23)`\n- **Signing Certificate SHA-256:** `fb82c807d4b6fd61a2ff0ac981324e15bfb5a328ad54cd594d019cd588ad4f48`\n- **APK SHA-256:** `69d9e40f9e04f11468333ad6413c6a2a6bef3d559de386e25a7c2550a4d34450`\n- **AAB SHA-256:** `8229253ebb9284b1a272b531474108d7210c34a84d33b7e22dc2941e8a396b0d`\n\n\n**Full Changelog**: https://github.com/albin170/omnidoc-studio-mobile/compare/v2.5.1...v2.5.2",
+      "htmlUrl": "https://github.com/albin170/omnidoc-studio-mobile/releases/tag/v2.5.2",
+      "minAndroidVersion": "Android 6.0+ (API 23)",
+      "signingCertificateSha256": "fb82c807d4b6fd61a2ff0ac981324e15bfb5a328ad54cd594d019cd588ad4f48",
+      "apk": {
+        "filename": "omnidoc-studio-v2.5.2.apk",
+        "downloadUrl": "https://github.com/albin170/omnidoc-studio-mobile/releases/download/v2.5.2/omnidoc-studio-v2.5.2.apk",
+        "sizeBytes": 4167530,
+        "sha256": "69d9e40f9e04f11468333ad6413c6a2a6bef3d559de386e25a7c2550a4d34450"
+      },
+      "aab": {
+        "filename": "omnidoc-studio-v2.5.2.aab",
+        "downloadUrl": "https://github.com/albin170/omnidoc-studio-mobile/releases/download/v2.5.2/omnidoc-studio-v2.5.2.aab",
+        "sizeBytes": 4991009,
+        "sha256": "8229253ebb9284b1a272b531474108d7210c34a84d33b7e22dc2941e8a396b0d"
+      }
+    },
     {
       "tag": "v2.5.1",
       "name": "OmniDoc Studio Mobile v2.5.1",
