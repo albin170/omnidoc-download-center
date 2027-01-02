@@ -1,11 +1,38 @@
 {
-  "generatedAt": "2027-01-02T05:39:05.446Z",
+  "generatedAt": "2027-01-02T16:56:45.052Z",
   "sourceRepository": "https://github.com/albin170/omnidoc-studio-mobile",
   "webRepository": "https://github.com/albin170/omnidoc-studio",
   "webAppUrl": "https://omnidoc-studio-jet.vercel.app/",
   "syncStatus": "synced",
   "syncWarning": null,
   "releases": [
+    {
+      "tag": "v2.6.1",
+      "name": "OmniDoc Studio Mobile v2.6.1",
+      "version": "2.6.1",
+      "versionCode": 13,
+      "channel": "stable",
+      "releaseDate": "2027-01-02T16:53:27Z",
+      "notes": "### Verified Direct Update Metadata\n- **Version:** `2.6.1`\n- **Version Code:** `13`\n- **Min Android:** `Android 6.0+ (API 23)`\n- **Signing Certificate SHA-256:** `fb82c807d4b6fd61a2ff0ac981324e15bfb5a328ad54cd594d019cd588ad4f48`\n- **APK SHA-256:** `6b1320be9e395472068db08c4e9d10a09bf070e547b474e59e0e853964c31889`\n- **AAB SHA-256:** `73b574be40d42e109159577e0700bdbcb78da18c71e79d7e6a1f19ecb56e3a32`\n\n\n**Full Changelog**: https://github.com/albin170/omnidoc-studio-mobile/compare/v2.6.0...v2.6.1",
+      "htmlUrl": "https://github.com/albin170/omnidoc-studio-mobile/releases/tag/v2.6.1",
+      "minAndroidVersion": "Android 6.0+ (API 23)",
+      "targetSdkVersion": 35,
+      "signingCertificateSha256": "fb82c807d4b6fd61a2ff0ac981324e15bfb5a328ad54cd594d019cd588ad4f48",
+      "apk": {
+        "filename": "omnidoc-studio-v2.6.1.apk",
+        "downloadUrl": "https://github.com/albin170/omnidoc-studio-mobile/releases/download/v2.6.1/omnidoc-studio-v2.6.1.apk",
+        "sizeBytes": 4353506,
+        "sha256": "6b1320be9e395472068db08c4e9d10a09bf070e547b474e59e0e853964c31889",
+        "checksumVerified": true
+      },
+      "aab": {
+        "filename": "omnidoc-studio-v2.6.1.aab",
+        "downloadUrl": "https://github.com/albin170/omnidoc-studio-mobile/releases/download/v2.6.1/omnidoc-studio-v2.6.1.aab",
+        "sizeBytes": 5174875,
+        "sha256": "73b574be40d42e109159577e0700bdbcb78da18c71e79d7e6a1f19ecb56e3a32",
+        "checksumVerified": true
+      }
+    },
     {
       "tag": "v2.6.0",
       "name": "OmniDoc Studio Mobile v2.6.0",
@@ -279,8 +306,8 @@
   ],
   "ios": {
     "status": "pwa_ready_awaiting_apple_signing",
-    "version": "2.6.0",
-    "buildNumber": 12,
+    "version": "2.6.1",
+    "buildNumber": 13,
     "minOs": "iOS 15.0+",
     "pwaUrl": "https://omnidoc-studio-mobile.vercel.app/",
     "testFlightUrl": null,
